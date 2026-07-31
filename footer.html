@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="./css/footer.css">
+
+</head>
+
+<body>
+    <div class="footer-wrapper">
+        <div class="footer-clickables">
+            <div class="sections">
+                <div class="footer-titles">Разделы</div>
+                <ul class="footer-container" id="bottom-menu">
+                    <!--Easily works without styles but menu items changing as usual UL list items-->
+                    <li class="footer-li"><a class="footer_a" href="about.php">О нас</a></li>
+                    <li class="footer-li"><a class="footer_a" href="feedback.php">Отзывы</a></li>
+                    <li class="footer-li"><a class="footer_a" href="donate.php">Поддержите нас</a></li>
+                </ul>
+            </div>
+            <div class="footer-socials">
+                <div class="footer-titles">Мы в социальных сетях</div>
+                <div class="footer-social-links-wrapper">
+                    <div class="footer-socials-link"><a href="https://www.facebook.com/sadoitor/" target="_blank"><img
+                                src="./img/footer/facebook.svg" alt="fb"></a></div>
+                    <div class="footer-socials-link"><a
+                            href="https://www.youtube.com/channel/UCKYb0AFxMi4X9D9_ws3Y30Q?view_as=subscriber"
+                            target="_blank"><img src="./img/footer/youtube.svg" alt="yt"></a></div>
+                    <div class="footer-socials-link"><a href="https://instagram.com/sadoitor?igshid=w5foad3g0eyw"
+                            target="_blank"><img src="./img/footer/instagram.svg" alt="insta"></a></div>
+                    <div class="footer-socials-link"><a
+                            href="https://play.google.com/store/apps/details?id=com.bakhodur.darvesh.sadoapp.sadoapp&hl=en"
+                            target="_blank"><img src="./img/footer/google-play.svg" alt="play"></a></div>
+                </div>
+            </div>
+            <div class="footer-contacts">
+                <div class="footer-titles">Контакты</div>
+                <div class="footer-email"><a href="mailto:sadoitor@gmail.com" target="_blank"><img
+                            src="./img/footer/mail.svg" alt="email "> sadoitor@gmail.com</a></div>
+                <div class="footer-telegram"><a href="https://t.me/+eaWSQ0bhJrRjY2Uy" target="_blank"><img
+                            src="./img/footer/telegram.svg" alt="tel "> SadoiTor</a></div>
+                <div><a class="footer-writeus" id="contactus" href="contactus.php">Напишите нам</a></div>
+            </div>
+        </div>
+        <div class="footer-signature">Sadoi Tor &copy; 2020-2025</div>
+    </div>
+    <script> // Indicates active Tab 
+        function setActiveBottom() {
+            aObj = document.getElementById('bottom-menu').getElementsByTagName('a');
+            for (i = 0; i < aObj.length; i++) {
+                if (document.location.href.indexOf(aObj[i].href) >= 0) {
+                    aObj[i].className = 'footer_a activeBottom';
+                }
+            }
+        }
+        window.onload = setActiveBottom();
+
+        function setActiveBottom2() {
+            const curAltLocationBottom = document.location.href;
+            if (curAltLocationBottom.match(/contactus.php/g)) {
+                document.getElementById('contactus').className = 'footer-writeus activeBottom';
+            }
+        }
+        window.onload = setActiveBottom2();
+    </script>
+</body>
+
+</html>

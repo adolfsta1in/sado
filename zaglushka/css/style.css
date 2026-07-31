@@ -1,0 +1,227 @@
+@media only screen and (max-width: 601px) {}
+
+html {
+    background: linear-gradient( rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(../img/bg.jpg) no-repeat center center fixed;
+    -webkit-background-size: contain;
+    -moz-background-size: contain;
+    -o-background-size: contain;
+    background-size: contain;
+    background-size: 100% auto;
+    background-color: black;
+    font-family: Century Gothic;
+}
+
+html, body {
+    overflow-x: hidden;
+}
+
+body {
+    position: relative
+}
+
+@media only screen and (max-width: 601px) {
+    html {
+        background-size: auto;
+    }
+}
+
+/* @media only screen and (max-width: 601px) {
+    body {
+        overflow-x: hidden;
+    }
+} */
+
+.top {
+    text-align: center;
+}
+
+@media only screen and (max-width: 601px) {
+    .top a {
+        display: inline-block;
+    }
+}
+
+.logo {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.logo img {
+    height: 150px;
+    position: relative;
+    margin-top: 30px;
+    margin-left: 50px;
+    margin-right: auto;
+}
+
+@media only screen and (max-width: 601px) {
+    .logo img {
+        height: 130px;
+        margin-left: 50%;
+        margin-top: 5px;
+        transform: translate(-50%);
+        overflow: hidden;
+    }
+}
+
+.emailwrapper {
+    display: inline-block;
+    vertical-align: middle;
+    width: 200px;
+    height: 50px;
+    background-color: grey;
+    border-radius: 10px;
+    margin-top: 30px;
+    margin-right: 50px;
+    margin-left: 40%;
+    color: white;
+}
+
+@media only screen and (max-width: 601px) {
+    .emailwrapper {
+        width: 200px;
+        height: 50px;
+        margin-top: -10px;
+        margin-left: 50%;
+        transform: translate(-50%);
+        overflow: hidden;
+    }
+}
+
+.email {
+    position: relative;
+    display: inline-flex;
+    padding: 15px 20px;
+}
+
+.maintext {
+    font-size: 35px;
+    color: white;
+    display: inline-block;
+    text-align: center;
+    margin: 3% 25%;
+}
+
+@media only screen and (max-width: 601px) {
+    .maintext {
+        font-size: 22px;
+        color: white;
+        display: inline-block;
+        text-align: center;
+        margin: 10% 5%;
+    }
+}
+
+.expired {
+    font-size: 55px;
+    color: white;
+    display: inline-block;
+    margin-left: 50%;
+    margin-top: 5%;
+    transform: translate(-50%);
+    overflow: hidden;
+}
+
+@media only screen and (max-width: 601px) {
+    .expired {
+        font-size: 30px;
+    }
+}
+
+.counter table {
+    color: white;
+    margin: 0 auto;
+}
+
+.counter tr.counter-numbers {
+    font-size: 70px;
+    font-weight: bolder;
+}
+
+@media only screen and (max-width: 601px) {
+    .counter tr.counter-numbers {
+        font-size: 40px;
+    }
+}
+
+.counter tr.counter-words {
+    font-size: 30px;
+}
+
+@media only screen and (max-width: 601px) {
+    .counter tr.counter-words {
+        font-size: 20px;
+    }
+}
+
+.counter td {
+    text-align: center;
+    padding: 10px 30px;
+}
+
+@media only screen and (max-width: 601px) {
+    .counter td {
+        text-align: center;
+        padding: 2px 6px;
+    }
+}
+
+.bottom {
+    margin-bottom: 30px;
+    /* margin-top: 100px; */
+    position: fixed;
+    bottom: 10px;
+    margin-left: 50%;
+    transform: translate(-50%);
+    overflow: hidden;
+    text-align: center;
+}
+
+@media only screen and (max-width: 601px) {
+    .bottom {
+        /* margin-top: 50px; */
+        margin-bottom: 10px;
+    }
+}
+
+.socials {
+    text-align: center;
+}
+
+.subscribe {
+    font-size: 20px;
+    color: #ffffff;
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 10px;
+}
+
+@media only screen and (max-width: 601px) {
+    .subscribe {
+        font-size: 15px;
+    }
+}
+
+.fb {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.fb img {
+    margin: 10px;
+    height: 30px;
+    position: relative;
+    display: inline-block;
+}
+
+.insta {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.insta img {
+    margin: 10px;
+    height: 30px;
+    position: relative;
+    display: inline-block;
+}

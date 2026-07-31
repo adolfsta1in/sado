@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-176107757-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-176107757-1');
+</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Header</title>
+    <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico" />
+    <link href="css/header.css" rel="stylesheet" />
+    <link rel="icon" type="image/jpg" href="./img/Logo (черная).svg" sizes="32x32" />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+</head>
+
+<body id="page-top">
+    <!-- Navigation-->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
+        <!--If no navbar - element not in one line, navbar-ex... - mobile version, id=mobile
+            version menu open style-->
+        <ul class="pure_logo_position">
+            <li><img class="pure_logo" src="./img/logo_plus_text2.png"></li>
+        </ul>
+        <div class="container">
+            <!--Works without class, but shows in very right side-->
+            <button class="navbar-toggler
+                 navbar-toggler-right" type="button" data-toggle="collapse" data-target="#navbarResponsive"
+                aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">Меню<i
+                    class="fas fa-bars ml-1"></i></button>
+            <div class="collapse navbar-collapse" id="navbarResponsive">
+                <!-- Easly works without styles and id-->
+                <a href="index.php"><img class="menu_logo_left" src="./img/logo_plus_text2.png"></a>
+                <ul class="navbar-nav ml-auto" id="top-menu">
+                    <!--Easily works without styles but menu items changing as usual UL list items-->
+                    <li class="no"><a class="index_link" href="index.php">Главная</a></li>
+                    <li><a class="some_a" id="singers_header" href="singers.php">Исполнители</a></li>
+                    <li class='header_divider'>.</li>
+                    <li><a class="some_a" id="songs_header" href="songs.php">Песни</a></li>
+                    <li class='header_divider'>.</li>
+                    <li><a class="some_a" id="add_song_header" href="add_song.php">Добавить</a></li>
+                    <li class='header_divider'>.</li>
+                    <li><a class="some_a" href="news.php">Новости</a></li>
+                    <li class='header_divider'>.</li>
+                    <li><a class="some_a" href="instruments.php">Инструменты</a></li>
+                </ul>
+                <script>  // Indicates active Tab
+                    function setActiveTop() {
+                        aObj = document.getElementById('top-menu').getElementsByTagName('a');
+                        for (i = 0; i < aObj.length; i++) {
+                            if (document.location.href.indexOf(aObj[i].href) >= 0) {
+                                aObj[i].className = 'some_a activeTop';
+                            }
+                        }
+                    }
+                    window.addEventListener("load", setActiveTop);
+
+                    function setActiveTop2() {
+                        const curAltLocation = document.location.href;
+                        if (curAltLocation.match(/singers_.php/g)) {
+                            document.getElementById('singers_header').className = 'some_a activeTop';
+                        }
+                        
+                        if (curAltLocation.match(/songs_.php/g)) {
+                            document.getElementById('songs_header').className = 'some_a activeTop';
+                        }
+                    }
+                    window.addEventListener("load", setActiveTop2);
+
+                </script>
+
+            </div>
+            <div id="results"></div>
+        </div>
+
+        <ul class="search-list">
+            <li>
+                <div class="search-form">
+                    <form onsubmit="return fetchResults();">
+                        <input class="search-line" placeholder="Поиск..." type="text" id="search" required />
+                        <div class="search-circle" id="searchCircle"></div>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    <script src="js/1.js"></script>
+    <script src="js/2.js"></script>
+    <script src="js/scripts.js"></script>
+    <script src="js/search.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+    const searchCircle = document.getElementById('searchCircle');
+    if (searchCircle) {
+        searchCircle.addEventListener("click", () => {
+            document.getElementById('results').style.display = 'none';
+        });
+    }
+});
+    </script>
+</body>
+
+</html>

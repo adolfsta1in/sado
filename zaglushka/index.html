@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sadoitor</title>
+    <link rel="stylesheet" href="./css/normalize.css">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+    <div class="main">
+
+        <div class="top">
+            <div class="logo"><img src="./img/logo.png" alt="logo"></div>
+            <a href="mailto:sadoitor@gmail.com">
+                <div class="emailwrapper">
+                    <div class="email">sadoitor@gmail.com</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="middle">
+            <div class="maintext">Аккорды, тексты и переводы песен на таджикском и памирских языках</div>
+            <div class="counter" id="counter"></div>
+        </div>
+
+        <div class="bottom">
+            <div class="subscribe">Подпишитесь на нас</div>
+            <div class="socials">
+                <div class="insta"><a href="https://instagram.com/sadoitor?igshid=w5foad3g0eyw" target="_blank"><img
+                            src="./img/insta.svg" alt="insta"></a></div>
+                <div class="fb"><a href="https://www.facebook.com/sadoitor/" target="_blank"><img src="./img/fb.svg"
+                            alt="fb"></a></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Set the date we're counting down to
+        var countDownDate = new Date("Sep 1, 2020 15:00:00").getTime();
+
+        // Update the count down every 1 second
+        var x = setInterval(function () {
+
+            // Get today's date and time
+            var now = new Date().getTime();
+
+            // Find the distance between now and the count down date
+            var distance = countDownDate - now;
+
+            // Time calculations for days, hours, minutes and seconds
+            var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Output the result in an element with id="counter"
+            document.getElementById("counter").innerHTML = "<table><tr class='counter-numbers'><td>" + days + "</td><td>" + hours + "</td><td>" + minutes + "</td><td>" + seconds + "</td></tr><tr class='counter-words'><td>дней</td><td>часов</td><td>минут</td><td>секунд</td></tr></table>";
+
+            // If the count down is over, write some text 
+            if (distance < 0) {
+                clearInterval(x);
+                document.getElementById("counter").innerHTML = "<div class='expired'>ЗАПУСКАЕМСЯ!</div>";
+            }
+        }, 1000);
+    </script>
+
+<script>
+    var docWidth = document.documentElement.offsetWidth;
+
+[].forEach.call(
+  document.querySelectorAll('*'),
+  function(el) {
+    if (el.offsetWidth > docWidth) {
+      console.log(el);
+    }
+  }
+);
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+.sidebar {
+    width: 300px;
+    height: 500px;
+    position: fixed;
+    background: #eee;
+    padding: 8px 0;
+    right:10%;
+    top: 20%;
+    display: block;
+}
+.sidebar a{
+    color:black;
+    font-weight: bold;
+    padding: 8px 0;
+    margin: 8px 0;
+    right:10%;
+    top: 20%;
+    display: block;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+@media only screen and (max-width: 667px){
+    .sidebar{
+        width: 90%;
+        height: 50px;
+        position: fixed;
+        background: #eee;
+        padding: 8px 0;
+        right:3%; 
+        left:4%;
+        top: 10%;
+        }
+    .sidebar a{
+            display: inline-block;
+    }
+}    

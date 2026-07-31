@@ -1,0 +1,115 @@
+.add-song-main {
+    margin-bottom: 50px;
+}
+
+.add-song-form {
+    background: #fff;
+    border: 2px solid darkgray;
+    border-radius: 5px;
+    padding: 20px;
+    margin: 0 10px 30px;
+}
+
+.add-song-website {
+    position: absolute;
+    left: -9999px;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+}
+
+.add-song-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.add-song-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #222;
+    font-weight: bold;
+}
+
+.add-song-form input,
+.add-song-form select,
+.add-song-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #bdbdbd;
+    border-radius: 5px;
+    padding: 11px 12px;
+    font: inherit;
+    background: #fff;
+}
+
+.add-song-form input:focus,
+.add-song-form select:focus,
+.add-song-form textarea:focus {
+    outline: 2px solid #ffcc33;
+    outline-offset: 2px;
+    border-color: #777;
+}
+
+.add-song-chords {
+    margin-top: 18px;
+}
+
+.add-song-form textarea {
+    min-height: 360px;
+    resize: vertical;
+    font-family: "Courier New", monospace;
+    line-height: 1.45;
+}
+
+.add-song-actions {
+    max-width: 260px;
+}
+
+.add-song-message {
+    margin: 0 10px 18px;
+    padding: 13px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.add-song-message-success {
+    background: #e9f6e8;
+    border: 1px solid #7aae72;
+    color: #1f5f1b;
+}
+
+.add-song-message-error {
+    background: #ffecec;
+    border: 1px solid #d48a8a;
+    color: #8a1f1f;
+}
+
+.add-song-message a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.add-song-help .sidebar_text {
+    margin-left: 0;
+    line-height: 1.45;
+}
+
+@media only screen and (max-width: 667px) {
+    .add-song-form {
+        margin: 0 0 20px;
+        padding: 14px;
+        border-left: none;
+        border-right: none;
+    }
+
+    .add-song-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .add-song-actions {
+        max-width: none;
+    }
+}

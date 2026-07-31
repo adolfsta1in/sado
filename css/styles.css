@@ -1,0 +1,131 @@
+.main-cell {
+  width: 65%;
+  display: inline-block;
+  margin-right: 5%;
+  
+}
+@media only screen and (max-width: 667px) {
+  .main-cell{
+      width:97%;
+  }
+}
+.a-song-sidebar-cell {
+    width: 20%;
+    display: inline-block;
+    vertical-align: top;
+}
+@media only screen and (max-width: 1370px) {
+  .a-song-sidebar-cell{
+      width: 25%;
+  }
+}
+
+.sidebar-cell {
+  width: 20%;
+  display: inline-block;
+  vertical-align: top;
+}
+
+@media only screen and (max-width: 1370px) {
+  .sidebar-cell {
+      width: 25%;
+  }
+}
+@media only screen and (max-width: 667px) {
+  .sidebar-cell{
+      width: 90%;
+      background: #eee;
+      padding: 8px 0;
+      margin:30px 20px;
+      right:3%; 
+      left:4%;
+      top: 10%; 
+  }
+}   
+#filter-songs {
+  display: block;
+  padding: 15px;
+  box-shadow: 0 7.3px 5.4px -2px rgba(0, 0, 0, 0.074), 0 17px 42px -2px rgba(0, 0, 0, 0.1);
+}
+.filter-songs {
+  display: block;
+  padding: 15px;
+  box-shadow: 0 7.3px 5.4px -2px rgba(0, 0, 0, 0.074), 0 17px 42px -2px rgba(0, 0, 0, 0.1);
+  margin-top:5px;
+}
+.locate_middle{
+  margin-top:30%;
+}
+@media only screen and (max-width: 667px) {
+  .locate_middle{
+    margin-top:1%;
+  }
+}
+.filter-songs-title {
+  font-weight: bold;
+}
+
+.filter-songs-button {
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  padding: 10px;
+  background-color: green;
+  border-radius: 5px;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px rgb(219, 162, 4);
+}
+.filter-songs-button:hover {
+  background-color: rgb(5, 82, 5)
+}
+
+.filter-songs-button:active {
+  background-color: rgb(5, 82, 5);
+  box-shadow: 0 2px orange;
+  transform: translateY(2px);
+}
+@media only screen and (max-width: 667px) {
+  .filter-songs-button{
+    box-shadow: none;
+    background-color: gray;
+  }
+  .filter-songs-button:active{
+    background-color: dimgray;
+    box-shadow: none;
+  }
+}
+.sidebar_text{
+  margin-left: 10px;
+  width:100%;
+  font-weight: bold;
+  color:dimgray;
+}
+.sidebar_item[type=radio], .sidebar_item[type=checkbox]{
+  margin: 5px 10px;
+}
+
+.load_more_btn{
+  margin-top: 50px;
+  margin-bottom: 50px;
+  padding: 10px 20px;
+  background-color:#ffcc33;
+  border-radius: 18px;
+  font-weight: bold;
+  color:black;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  margin-left: 50%;
+  transform: translate(-50%);
+}
+
+@media only screen and (max-width: 667px) {
+  .load_more_btn {
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+}
