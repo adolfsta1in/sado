@@ -40,4 +40,13 @@ function songs_status_public_sql($link, $alias = '') {
     $prefix = $alias !== '' ? $alias . '.' : '';
     return " AND ({$prefix}`status` = 'approved' OR {$prefix}`status` IS NULL OR {$prefix}`status` = '')";
 }
+
+function singers_status_public_sql($link, $alias = '') {
+    if (!db_has_column($link, 'singers', 'status')) {
+        return '';
+    }
+
+    $prefix = $alias !== '' ? $alias . '.' : '';
+    return " AND ({$prefix}`status` = 'approved' OR {$prefix}`status` IS NULL OR {$prefix}`status` = '')";
+}
 ?>

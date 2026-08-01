@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/csrf.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -39,9 +40,10 @@
                 <br />
                 <div class="singers-threesingers autoplay">
                     <?php
-                    include("././pass.php");
-                    $link = mysqli_connect($host, $user, $password, $db_name);
-                    $query = "SELECT name, type, abbr, photo FROM singers ORDER BY id DESC LIMIT 4";
+                    require_once __DIR__ . '/db.php';
+                    $link = db_connect();
+                    $singerStatusSql = singers_status_public_sql($link);
+                    $query = "SELECT name, type, abbr, photo FROM singers WHERE 1=1 $singerStatusSql ORDER BY id DESC LIMIT 4";
                     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
                     while ($row = mysqli_fetch_array($result)) {
                         $s_name[] = $row['name'];
@@ -51,7 +53,7 @@
                     }
                     mysqli_close($link); ?>
 
-                    <?php for ($i = 0; $i < (4); $i++) { ?>
+                    <?php for ($i = 0; $i < (isset($s_abbr) ? count($s_abbr) : 0); $i++) { ?>
                         <div class="singers-onesinger">
                             <a href="././a_singer.php?id=<?php echo $s_abbr[$i]; ?>" class="onesinger-link">
                                 <div style="background-image: url('./img/singers/<?php echo $s_abbr[$i]; ?>.jpg');" class="onesinger-photo"></div>
@@ -77,31 +79,26 @@
                 <br /> 
                 <div class="eight-songs">
                     <?php
-                    $link = mysqli_connect($host, $user, $password, $db_name);
-                    $query = "SELECT abbr, name, id_singers, if_chords, if_translate, yt FROM songs ORDER BY id DESC LIMIT 8";
+                    $link = db_connect();
+                    $statusSql = songs_status_public_sql($link, 'songs');
+                    $singerStatusSql = singers_status_public_sql($link, 'singers');
+                    $query = "SELECT songs.abbr, songs.name, songs.id_singers, songs.if_chords, songs.if_translate, songs.yt, singers.abbr AS singer_abbr, singers.name AS singer_name FROM songs LEFT JOIN singers ON singers.id = songs.id_singers WHERE 1=1 $statusSql $singerStatusSql ORDER BY songs.id DESC LIMIT 8";
                     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
                     while ($row2 = mysqli_fetch_array($result)) {
                         $song_abbr[] = $row2['abbr'];
                         $song_name[] = $row2['name'];
                         $song_singer[] = $row2['id_singers'];
+                        $song_singer_abbr[] = $row2['singer_abbr'];
+                        $song_singer_name[] = $row2['singer_name'];
                         $if_chords[] = $row2['if_chords'];
                         $if_translate[] = $row2['if_translate'];
                         $yt[] = $row2['yt'];
                     }
                     mysqli_close($link);
-                    for ($i = 0; $i < (8); $i++) { ?>
+                    for ($i = 0; $i < (isset($song_abbr) ? count($song_abbr) : 0); $i++) { ?>
                         <div class="songbox">
                             <a class="songbox-link" href="././a_song.php?id=<?php echo $song_abbr[$i]; ?>">
                                 <div class="songbox-singer">
-                                    <?php
-                                    $link = mysqli_connect($host, $user, $password, $db_name);
-                                    $query = "SELECT abbr, name FROM singers WHERE id = '$song_singer[$i]'";
-                                    $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
-                                    while ($another_row = mysqli_fetch_array($result)) {
-                                        $song_singer_abbr[] = $another_row['abbr'];
-                                        $song_singer_name[] = $another_row['name'];
-                                    }
-                                    mysqli_close($link); ?>
                                     <div style="background-image: url('./img/singers/<?php echo $song_singer_abbr[$i]; ?>.jpg');" class="songbox-singer-photo">
                                     </div>
                                     <div class="songbox-singer-info">
@@ -167,7 +164,7 @@
                     <div class="news-table">
                         <ul class="news__list autoplay2">
                             <?php
-                            $link = mysqli_connect($host, $user, $password, $db_name);
+                            $link = db_connect();
                             $query = "SELECT abbr, name, intro FROM news ORDER BY id DESC LIMIT 3";
                             $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
                             while ($row3 = mysqli_fetch_array($result)) {
@@ -176,7 +173,7 @@
                                 $news_intro[] = $row3['intro'];
                             }
                             mysqli_close($link);
-                            for ($i = 0; $i < (2); $i++) { ?>
+                            for ($i = 0; $i < (isset($news_abbr) ? count($news_abbr) : 0); $i++) { ?>
                                 <li class="news__item">
                                     <div class="news__content">
                                         <img src="./img/news/<?php echo $news_abbr[$i];?>.jpg" alt="t-shirt" class="news__img">
@@ -217,7 +214,7 @@
                 <br />
                 <ul class="inst__list">
                     <?php
-                    $link = mysqli_connect($host, $user, $password, $db_name);
+                    $link = db_connect();
                     $query = "SELECT id, abbr, name, price FROM instruments ORDER BY id DESC LIMIT 3";
                     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
                     while ($row4 = mysqli_fetch_array($result)) {
@@ -227,7 +224,7 @@
                         $inst_price[] = $row4['price'];
                     }
                     mysqli_close($link);
-                    for ($i = 0; $i < (3); $i++) { ?>
+                    for ($i = 0; $i < (isset($inst_id) ? count($inst_id) : 0); $i++) { ?>
                         <a class="inst_link" href="././a_instrument.php?id=<?php echo $inst_id[$i];?>">
                             <li class="inst__item">
                                 <div class="inst__img-block">
@@ -259,16 +256,29 @@
                 // define variables and set to empty values
                 $name = $email = $msg = $number = "";
                 $emailErr = $msgErr = "";
+                $canSubmit = false;
 
 
                 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-                    $name = test_input($_POST["name"]);
+                    $canSubmit = csrf_is_valid(isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '') && empty($_POST['website']);
+                    if (!$canSubmit) {
+                        $msgErr = "Не удалось проверить форму. Обновите страницу и попробуйте снова.";
+                    }
+                    if ($canSubmit && !form_rate_limit_allows('index_contact')) {
+                        $canSubmit = false;
+                        $msgErr = "Сообщение уже отправлялось недавно. Подождите немного.";
+                    }
+                    $name = test_input(isset($_POST["name"]) ? $_POST["name"] : '');
                     if (empty($_POST["email"])) {
                         $emailErr = "Email обязателен";
                     } else {
                         $email = test_input($_POST["email"]);
+                        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                            $emailErr = "Введите корректный Email";
+                            $canSubmit = false;
+                        }
                     }
-                    $number = test_input($_POST["number"]);
+                    $number = test_input(isset($_POST["number"]) ? $_POST["number"] : '');
                     if (empty($_POST["msg"])) {
                         $msgErr = "Сообщение обязательно";
                     } else {
@@ -288,16 +298,21 @@
                 <div class="singers-text">Заполните форму.<br /> Поля с * обязательны</div>
                 <div class="contactus">
                     <form action="index.php" method="post">
+                        <?php echo csrf_field(); ?>
+                        <label class="contactus-website" aria-hidden="true">
+                            <span>Website</span>
+                            <input type="text" name="website" tabindex="-1" autocomplete="off">
+                        </label>
                         <div class="contactus-main">
                             <div class="contactus-main-info">
                                 <input type="text" name="name" class="input_style" placeholder="Имя">
                                 
-                                <input type="email" name="email" class="input_style" placeholder="Email *">
+                                <input type="email" name="email" class="input_style" placeholder="Email *" required>
                                 <div class="error"><?php echo $emailErr; ?></div>
                                 <input type="text" name="number" class="input_style" placeholder="Номер">
                             </div>
                             <div class="contactus-main-msg">
-                                <textarea type="text" name="msg" placeholder="Ваше сообщение *"></textarea>
+                                <textarea name="msg" placeholder="Ваше сообщение *" required></textarea>
                                 <div class="error"><?php echo $msgErr; ?></div>
                             </div>
                         </div>
@@ -313,7 +328,8 @@
                 $subject = "from_Sado_website";
                 $msg_summ = $name . " " . $email . " " . $number . " " . $msg;
 
-                if ($name !== "" and $email !== "" and $msg !== "") {
+                if ($canSubmit && $email !== "" && $msg !== "") {
+                    form_rate_limit_mark('index_contact');
                     if (mail($to, $subject, $msg_summ)) {
                         echo("Ваше сообщение успешно отправлено ...");
                      } else {

@@ -24,17 +24,17 @@ $form = [
     'chords' => '',
 ];
 
-function db_connect_or_fail($host, $user, $password, $db_name) {
-    $link = mysqli_connect($host, $user, $password, $db_name);
-    if (!$link) {
-        die("Database Connection Failed: " . mysqli_connect_error());
-    }
-    mysqli_set_charset($link, 'utf8');
-    return $link;
-}
-
 function clean_text($value) {
     return trim((string)$value);
+}
+
+function clean_single_line($value) {
+    $value = strip_tags(clean_text($value));
+    return preg_replace('/\s+/u', ' ', $value);
+}
+
+function text_length($value) {
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
 }
 
 function slugify($value, $fallbackPrefix) {
@@ -57,6 +57,8 @@ function slugify($value, $fallbackPrefix) {
 }
 
 function make_unique_abbr($link, $table, $abbr) {
+    $maxLength = $table === 'songs' ? 25 : 50;
+    $abbr = substr($abbr, 0, $maxLength);
     $base = $abbr;
     $counter = 2;
     $stmt = mysqli_prepare($link, "SELECT id FROM `$table` WHERE abbr = ? LIMIT 1");
@@ -73,7 +75,7 @@ function make_unique_abbr($link, $table, $abbr) {
 
         mysqli_stmt_free_result($stmt);
         $suffix = '_' . $counter;
-        $abbr = substr($base, 0, 40 - strlen($suffix)) . $suffix;
+        $abbr = substr($base, 0, $maxLength - strlen($suffix)) . $suffix;
         $counter++;
     }
 }
@@ -96,8 +98,14 @@ function find_or_create_singer($link, $name, $type) {
     $fb = '';
     $yt = '';
     $echo = '';
-    $stmt = mysqli_prepare($link, "INSERT INTO singers (abbr, name, type, description, photo, fb, yt, echo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-    mysqli_stmt_bind_param($stmt, 'ssssssss', $abbr, $name, $type, $description, $photo, $fb, $yt, $echo);
+    if (db_has_column($link, 'singers', 'status')) {
+        $status = 'pending';
+        $stmt = mysqli_prepare($link, "INSERT INTO singers (abbr, name, type, description, photo, fb, yt, echo, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, 'sssssssss', $abbr, $name, $type, $description, $photo, $fb, $yt, $echo, $status);
+    } else {
+        $stmt = mysqli_prepare($link, "INSERT INTO singers (abbr, name, type, description, photo, fb, yt, echo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, 'ssssssss', $abbr, $name, $type, $description, $photo, $fb, $yt, $echo);
+    }
     mysqli_stmt_execute($stmt);
     $id = mysqli_insert_id($link);
     mysqli_stmt_close($stmt);
@@ -118,13 +126,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($form as $key => $value) {
         $form[$key] = isset($_POST[$key]) ? clean_text($_POST[$key]) : $value;
     }
+    $form['song_name'] = clean_single_line($form['song_name']);
+    $form['singer_name'] = clean_single_line($form['singer_name']);
+    $form['singer_type'] = clean_single_line($form['singer_type']);
+    $form['song_key'] = clean_single_line($form['song_key']);
 
     $languageId = (int)$form['language'];
     if ($form['song_name'] === '') {
         $errors[] = 'Введите название песни.';
     }
+    if (text_length($form['song_name']) > 40) {
+        $errors[] = 'Название песни не должно быть длиннее 40 символов.';
+    }
     if ($form['singer_name'] === '') {
         $errors[] = 'Введите исполнителя или автора.';
+    }
+    if (text_length($form['singer_name']) > 50) {
+        $errors[] = 'Имя исполнителя не должно быть длиннее 50 символов.';
+    }
+    if (text_length($form['singer_type']) > 25) {
+        $errors[] = 'Тип исполнителя не должен быть длиннее 25 символов.';
     }
     if (!isset($languages[$languageId])) {
         $errors[] = 'Выберите язык текста.';
@@ -138,6 +159,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $link = db_connect();
+        if (!db_has_column($link, 'songs', 'status') || !db_has_column($link, 'singers', 'status')) {
+            $errors[] = 'Добавление временно недоступно: администратору нужно применить schema_updates.sql.';
+            mysqli_close($link);
+        } else {
+        mysqli_begin_transaction($link);
         $singerType = $form['singer_type'] !== '' ? $form['singer_type'] : 'Пользователь';
         $singerId = find_or_create_singer($link, $form['singer_name'], $singerType);
         $songAbbr = make_unique_abbr($link, 'songs', slugify($form['song_name'], 'song'));
@@ -160,58 +186,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ifChords = '1';
         $ifTranslate = '0';
 
-        if (db_has_column($link, 'songs', 'status')) {
-            $status = 'pending';
-            $stmt = mysqli_prepare($link, "INSERT INTO songs (abbr, name, ru_chords, tj_chords, en_chords, fr_chords, sh_chords, isk_chords, cyr_chords, lat_chords, id_lang, id_singers, yt, if_chords, if_translate, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            mysqli_stmt_bind_param(
-                $stmt,
-                'ssssssssssiissss',
-                $songAbbr,
-                $form['song_name'],
-                $songFields['ru_chords'],
-                $songFields['tj_chords'],
-                $songFields['en_chords'],
-                $songFields['fr_chords'],
-                $songFields['sh_chords'],
-                $songFields['isk_chords'],
-                $songFields['cyr_chords'],
-                $songFields['lat_chords'],
-                $languageId,
-                $singerId,
-                $yt,
-                $ifChords,
-                $ifTranslate,
-                $status
-            );
-        } else {
-            $stmt = mysqli_prepare($link, "INSERT INTO songs (abbr, name, ru_chords, tj_chords, en_chords, fr_chords, sh_chords, isk_chords, cyr_chords, lat_chords, id_lang, id_singers, yt, if_chords, if_translate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            mysqli_stmt_bind_param(
-                $stmt,
-                'ssssssssssiisss',
-                $songAbbr,
-                $form['song_name'],
-                $songFields['ru_chords'],
-                $songFields['tj_chords'],
-                $songFields['en_chords'],
-                $songFields['fr_chords'],
-                $songFields['sh_chords'],
-                $songFields['isk_chords'],
-                $songFields['cyr_chords'],
-                $songFields['lat_chords'],
-                $languageId,
-                $singerId,
-                $yt,
-                $ifChords,
-                $ifTranslate
-            );
+        $status = 'pending';
+        $stmt = mysqli_prepare($link, "INSERT INTO songs (abbr, name, ru_chords, tj_chords, en_chords, fr_chords, sh_chords, isk_chords, cyr_chords, lat_chords, id_lang, id_singers, yt, if_chords, if_translate, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param(
+            $stmt,
+            'ssssssssssiissss',
+            $songAbbr,
+            $form['song_name'],
+            $songFields['ru_chords'],
+            $songFields['tj_chords'],
+            $songFields['en_chords'],
+            $songFields['fr_chords'],
+            $songFields['sh_chords'],
+            $songFields['isk_chords'],
+            $songFields['cyr_chords'],
+            $songFields['lat_chords'],
+            $languageId,
+            $singerId,
+            $yt,
+            $ifChords,
+            $ifTranslate,
+            $status
+        );
+        if (!mysqli_stmt_execute($stmt)) {
+            $errors[] = 'Не удалось сохранить песню. Попробуйте ещё раз.';
         }
-        mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
+
+        if ($errors) {
+            mysqli_rollback($link);
+        } else {
+            mysqli_commit($link);
+        }
         mysqli_close($link);
 
-        $success = 'Песня сохранена и отправлена на проверку.';
-        $form = array_map(function() { return ''; }, $form);
-        $form['language'] = '1';
+        if (!$errors) {
+            $success = 'Песня сохранена и отправлена на проверку.';
+            $form = array_map(function() { return ''; }, $form);
+            $form['language'] = '1';
+        }
+        }
     }
 }
 ?>

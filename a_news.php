@@ -7,13 +7,14 @@
     <link rel="stylesheet" href="./css/landingPage.css">
     <link rel="stylesheet" href="./css/a_news.css">
     <?php
-    $x = $_GET['id'];
+    $x = isset($_GET['id']) ? $_GET['id'] : '';
     ?>
 </head>
 <body>
     <?php
-    include("././pass.php");
-    $link = mysqli_connect($host, $user, $password, $db_name);
+    require_once __DIR__ . '/db.php';
+    $link = db_connect();
+    $x = mysqli_real_escape_string($link, $x);
     $query = "SELECT abbr, name, description FROM news WHERE abbr = '$x'";
     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
     while ($row = mysqli_fetch_array($result)) {

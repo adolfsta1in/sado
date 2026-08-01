@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="./css/singers_songs.css">
     <link rel="stylesheet" href="./css/styles.css">
     <?php
-    $x = $_GET['id'];
+    $x = isset($_GET['id']) ? $_GET['id'] : '';
     ?>
 
 </head>
@@ -49,7 +49,8 @@
 
     $link = db_connect();
     $x = mysqli_real_escape_string($link, $x);
-    $query = "SELECT id, abbr, name, type, description, fb, yt, echo FROM singers WHERE abbr = '$x'";
+    $singerStatusSql = singers_status_public_sql($link);
+    $query = "SELECT id, abbr, name, type, description, fb, yt, echo FROM singers WHERE abbr = '$x' $singerStatusSql";
     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
     while ($row = mysqli_fetch_array($result)) {
         $s_id = $row['id'];
@@ -124,7 +125,7 @@
                     }
                     mysqli_close($link); ?>
                     <div class="songs-of-singer" id="allSongsBox">
-                        <?php for ($i = 0; $i < (sizeof($song_name)); $i++) { ?>
+                        <?php for ($i = 0; $i < (isset($song_name) ? count($song_name) : 0); $i++) { ?>
                             <div class="boxsong">
                                 <a href="././a_song.php?id=<?php echo $song_abbr[$i]; ?>">
                                     <div class="boxsong-singer">
@@ -180,19 +181,22 @@
 
                         function showMoreSongs() {
                             listing_table.innerHTML = "";
-                            for (let i = 0; i < numerator; i++) {
+                            const visibleCount = Math.min(numerator, allSongs.length);
+                            for (let i = 0; i < visibleCount; i++) {
                                 listing_table.innerHTML += "<div class='boxsong'>" + allSongs[i].innerHTML + "</div>";
-                                if (allSongs.length <= numerator) {
-                                    document.getElementById('buttonMoreSongs').style.display = "none";
-                                }
+                            }
+                            if (allSongs.length <= numerator && document.getElementById('buttonMoreSongs')) {
+                                document.getElementById('buttonMoreSongs').style.display = "none";
                             }
                         }
 
-                        window.onload = showMoreSongs();
+                        window.addEventListener('load', showMoreSongs);
 
-                        document.getElementById('buttonMoreSongs').onclick = evt => {
-                            numerator += multiplyer;
-                            showMoreSongs();
+                        if (document.getElementById('buttonMoreSongs')) {
+                            document.getElementById('buttonMoreSongs').onclick = evt => {
+                                numerator += multiplyer;
+                                showMoreSongs();
+                            }
                         }
                     </script>
 
@@ -265,13 +269,13 @@
                                     <input class="sidebar_item" type="radio" name="lang" id="idCh" value="id">Все песни<br />
                                     <p class="sidebar_text">По компонентам:</p>
                                     <?php
-                                    for ($i = 0; $i < sizeof($if_translate_list); $i++) {
+                                    for ($i = 0; $i < (isset($if_translate_list) ? count($if_translate_list) : 0); $i++) {
                                         if ($if_translate_list[$i] == 1) {
                                             echo "<input class='sidebar_item' type='checkbox' name='iftrans' id='Cht' value='0'>Есть перевод<br />";
                                             break;
                                         }
                                     }
-                                    for ($i = 0; $i < sizeof($yt_list); $i++) {
+                                    for ($i = 0; $i < (isset($yt_list) ? count($yt_list) : 0); $i++) {
                                         if ($yt_list[$i] == 1) {
                                             echo "<input class='sidebar_item' type='checkbox' name='ifvid' id='Chv' value='0'>Есть видео<br />";
                                             break;

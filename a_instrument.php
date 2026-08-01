@@ -7,13 +7,13 @@
     <link rel="stylesheet" href="./css/landingPage.css">
     <link rel="stylesheet" href="./css/a_instrument.css">
     <?php
-    $x = $_GET['id'];
+    $x = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     ?>
 </head>
 <body>
     <?php
-    include("././pass.php");
-    $link = mysqli_connect($host, $user, $password, $db_name);
+    require_once __DIR__ . '/db.php';
+    $link = db_connect();
     $query = "SELECT id, name, price, description FROM instruments WHERE id = '$x'";
     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
     while ($row = mysqli_fetch_array($result)) {

@@ -32,30 +32,35 @@
     }
 
     $perpage = 6;
-    if (isset($_GET['page']) & !empty($_GET['page'])) {
+    if (isset($_GET['page']) && !empty($_GET['page'])) {
         $curpage = max(1, (int)$_GET['page']);
     } else {
         $curpage = 1;
     }
 
     $start = ($curpage * $perpage) - $perpage;
-    $statusSql = songs_status_public_sql($connection);
-    $PageSql = "SELECT * FROM `songs` WHERE 1=1 $statusSql";
+    $statusSql = songs_status_public_sql($connection, 'songs');
+    $singerStatusSql = singers_status_public_sql($connection, 'singers');
+    $PageSql = "SELECT songs.id FROM songs LEFT JOIN singers ON singers.id = songs.id_singers WHERE 1=1 $statusSql $singerStatusSql";
     $pageres = mysqli_query($connection, $PageSql);
     $totalres = mysqli_num_rows($pageres);
 
-    $endpage = ceil($totalres / $perpage);
+    $endpage = max(1, (int)ceil($totalres / $perpage));
+    $curpage = min($curpage, $endpage);
+    $start = ($curpage * $perpage) - $perpage;
     $startpage = 1;
     $nextpage = $curpage + 1;
     $previouspage = $curpage - 1;
 
 
-    $ReadSql ="SELECT id, abbr, name, id_lang, tj_chords, id_singers, if_chords, if_translate, yt FROM songs WHERE 1=1 $statusSql ORDER BY id DESC LIMIT $start, $perpage";
+    $ReadSql ="SELECT songs.id, songs.abbr, songs.name, songs.id_lang, songs.tj_chords, songs.id_singers, songs.if_chords, songs.if_translate, songs.yt, singers.abbr AS singer_abbr, singers.name AS singer_name FROM songs LEFT JOIN singers ON singers.id = songs.id_singers WHERE 1=1 $statusSql $singerStatusSql ORDER BY songs.id DESC LIMIT $start, $perpage";
     $res = mysqli_query($connection, $ReadSql);
     while($row = mysqli_fetch_array($res)) {
             $song_abbr[] = $row['abbr'];
             $song_name[] = $row['name'];
             $song_singer[] = $row['id_singers'];
+            $song_singer_abbr[] = $row['singer_abbr'];
+            $song_singer_name[] = $row['singer_name'];
             $if_chords[] = $row['if_chords'];
             $if_translate[] = $row['if_translate'];
             $yt[] = $row['yt'];
@@ -65,19 +70,10 @@
         <div class="main-cell">
         <div class="title-on-page">ПЕСНИ</div>
             <?php
-            for ($i=0; $i<(sizeof($song_name)); $i++){ ?>
+            for ($i = 0; $i < (isset($song_name) ? count($song_name) : 0); $i++){ ?>
                 <div class="boxsong">
                     <a class="song_link" href="././a_song.php?id=<?php echo $song_abbr[$i];?>">
                         <div class="boxsong-singer">
-                            <?php
-                            $link = db_connect();
-                            $query ="SELECT abbr, name FROM singers WHERE id = " . (int)$song_singer[$i];
-                            $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
-                            while($another_row = mysqli_fetch_array($result)) {
-                                $song_singer_abbr[]=$another_row ['abbr'];
-                                $song_singer_name[]=$another_row ['name'];
-                            }
-                            mysqli_close($link);?>
                             <div style="background-image: url('./img/singers/<?php echo $song_singer_abbr[$i];?>.jpg');" class="boxsong-singer-photo"></div>
                             <div class="boxsong-singer-info">
                                 <div class="boxsong-singer-song">

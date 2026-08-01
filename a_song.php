@@ -122,7 +122,7 @@
 
 
             if (isset($video)) {
-                for ($i = 0; $i < (sizeof($video)); $i++) {
+                for ($i = 0; $i < (isset($video) ? count($video) : 0); $i++) {
                     echo "<iframe class='video_style' src='" . $video[$i] . "'></iframe>";
                     // echo "<div class='comments_style' >" . $video[$i] . "</div></br>";
                 }
@@ -166,7 +166,7 @@
                             }
                         }
                         if ($isk_chords != NULL) {
-                             if ($song_lang == 4) {
+                            if ($song_lang == 6) {
                                  echo "<input type='radio' id='isk' name='lang' value='isk_lang' checked>
                                  <label for='isk'>На ишкашимском</label><br>";
                              } else {
@@ -184,7 +184,7 @@
                             }
                         }
                         if ($fr_chords != NULL) {
-                            if ($song_lang == 6) {
+                            if ($song_lang == 4) {
                                 echo "<input type='radio' id='farsi' name='lang' value='farsi_lang' checked>
                                 <label for='farsi'>На персидском</label><br>";
                             } else {

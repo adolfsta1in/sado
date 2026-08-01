@@ -1,65 +1,100 @@
-document.getElementById("search").addEventListener("input", function() {
-    if (this.value.length > 2) { // Only search if at least 3 characters are entered
-        fetchResults(); {
-    // GET SEARCH TERM
-    var data = new FormData();
-    data.append('search', document.getElementById("search").value);
-    data.append('ajax', 1);
+(function() {
+    var searchInput = document.getElementById('search');
+    var resultsWrapper = document.getElementById('results');
+    var request = null;
+    var timer = null;
 
-    // AJAX SEARCH REQUEST
-    var xhr = new XMLHttpRequest();
-    xhr.open('POST', "2-search.php", true);
-    xhr.onload = function () {
-        if (this.status == 200) {
-            var wrapper = document.getElementById("results");
-            wrapper.innerHTML = "";
+    if (!searchInput || !resultsWrapper) {
+        return;
+    }
 
-            try {
-                var results = JSON.parse(this.response);
-            } catch (error) {
-                console.error("Invalid JSON response", error);
-                alert("Error processing search results.");
+    function hideResults() {
+        resultsWrapper.innerHTML = '';
+        resultsWrapper.style.display = 'none';
+    }
+
+    function showMessage(message) {
+        resultsWrapper.innerHTML = '';
+        var item = document.createElement('div');
+        item.className = 'divext';
+        item.textContent = message;
+        resultsWrapper.appendChild(item);
+        resultsWrapper.style.display = 'block';
+    }
+
+    function renderResults(results) {
+        resultsWrapper.innerHTML = '';
+
+        if (!results.length) {
+            showMessage('По вашему запросу ничего не найдено');
+            return;
+        }
+
+        results.forEach(function(result) {
+            var row = document.createElement('div');
+            var link = document.createElement('a');
+            var text = document.createElement('div');
+
+            link.href = './' + encodeURIComponent(result.table) + '.php?id=' + encodeURIComponent(result.abbr);
+            text.className = 'divext';
+            text.textContent = result.name;
+            link.appendChild(text);
+            row.appendChild(link);
+            resultsWrapper.appendChild(row);
+        });
+
+        resultsWrapper.style.display = 'block';
+    }
+
+    function runSearch(value) {
+        if (request) {
+            request.abort();
+        }
+
+        var data = new FormData();
+        data.append('search', value);
+        data.append('ajax', '1');
+
+        request = new XMLHttpRequest();
+        request.open('POST', '2-search.php', true);
+        request.onload = function() {
+            if (request.status < 200 || request.status >= 300) {
+                showMessage('Поиск временно недоступен');
                 return;
             }
 
-            if (results.length > 0) {
-                wrapper.style.display = 'block';
-                for (var res of results) {
-                    var line = document.createElement("div");
-                    var link = document.createElement("a");
-                    link.href = `./${encodeURIComponent(res['table'])}.php?id=${encodeURIComponent(res['abbr'])}`;
-                    var divext = document.createElement("div");
-                    divext.className = 'divext';
-                    divext.textContent = res['name'];
-                    link.appendChild(divext);
-                    line.appendChild(link);
-                    wrapper.appendChild(line);
-                }
-            } else {
-                wrapper.style.display = 'block';
-                var noResultsDiv = document.createElement("div");
-                noResultsDiv.id = 'noResults';
-                var noResultsLink = document.createElement("a");
-                noResultsLink.href = '#';
-                var noResultsText = document.createElement("div");
-                noResultsText.textContent = "по Вашему запросу ничего не найдено";
-                noResultsLink.appendChild(noResultsText);
-                noResultsDiv.appendChild(noResultsLink);
-                wrapper.appendChild(noResultsDiv);
-
-                setTimeout(function () {
-                    if (document.getElementById('noResults')) {
-                        document.getElementById('noResults').style.display = 'none';
-                    }
-                }, 5000);
+            try {
+                renderResults(JSON.parse(request.responseText));
+            } catch (error) {
+                showMessage('Поиск временно недоступен');
             }
-        } else {
-            alert("ERROR LOADING FILE!");
-        }
-    };
+        };
+        request.onerror = function() {
+            showMessage('Поиск временно недоступен');
+        };
+        request.send(data);
+    }
 
-    xhr.send(data);
-    return false;
-}
-}
-});
+    searchInput.addEventListener('input', function() {
+        var value = searchInput.value.trim();
+        window.clearTimeout(timer);
+
+        if (value.length < 3) {
+            if (request) {
+                request.abort();
+            }
+            hideResults();
+            return;
+        }
+
+        timer = window.setTimeout(function() {
+            runSearch(value);
+        }, 250);
+    });
+
+    document.addEventListener('click', function(event) {
+        if (!resultsWrapper.contains(event.target) && event.target !== searchInput) {
+            hideResults();
+        }
+    });
+})();

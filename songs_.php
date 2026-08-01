@@ -57,13 +57,16 @@
         die();
     }
 
-    $statusSql = songs_status_public_sql($link);
-    $query = "SELECT abbr, name, id_singers, if_chords, if_translate, yt FROM songs WHERE $filtered_lang IS NOT NULL AND $filtered_lang != '' AND '$iftrans' IS NOT NULL AND '$iftrans' != if_translate AND '$ifvid' IS NOT NULL AND '$ifvid' != yt $statusSql ORDER BY $orderfilter $alpha";
+    $statusSql = songs_status_public_sql($link, 'songs');
+    $singerStatusSql = singers_status_public_sql($link, 'singers');
+    $query = "SELECT songs.abbr, songs.name, songs.id_singers, songs.if_chords, songs.if_translate, songs.yt, singers.abbr AS singer_abbr, singers.name AS singer_name FROM songs LEFT JOIN singers ON singers.id = songs.id_singers WHERE songs.$filtered_lang IS NOT NULL AND songs.$filtered_lang != '' AND '$iftrans' IS NOT NULL AND '$iftrans' != songs.if_translate AND '$ifvid' IS NOT NULL AND '$ifvid' != songs.yt $statusSql $singerStatusSql ORDER BY songs.$orderfilter $alpha";
     $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
     while ($row = mysqli_fetch_array($result)) {
         $song_abbr[] = $row['abbr'];
         $song_name[] = $row['name'];
         $song_singer[] = $row['id_singers'];
+        $song_singer_abbr[] = $row['singer_abbr'];
+        $song_singer_name[] = $row['singer_name'];
         $if_chords[] = $row['if_chords'];
         $if_translate[] = $row['if_translate'];
         $yt[] = $row['yt'];
@@ -74,19 +77,10 @@
             <div class="title-on-page">ПЕСНИ</div>
             <div class="eight-songs-2" id="listingTable">
                 <?php
-                for ($i = 0; $i < (sizeof($song_name)); $i++) { ?>
+                for ($i = 0; $i < (isset($song_name) ? count($song_name) : 0); $i++) { ?>
                     <div class="boxsong">
                         <a  class="song_link" href="././a_song.php?id=<?php echo $song_abbr[$i]; ?>">
                             <div class="boxsong-singer">
-                                <?php
-                                $link = db_connect();
-                                $query = "SELECT abbr, name FROM singers WHERE id = " . (int)$song_singer[$i];
-                                $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
-                                while ($another_row = mysqli_fetch_array($result)) {
-                                    $song_singer_abbr[] = $another_row['abbr'];
-                                    $song_singer_name[] = $another_row['name'];
-                                }
-                                mysqli_close($link); ?>
                                 <div style="background-image: url('./img/singers/<?php echo $song_singer_abbr[$i]; ?>.jpg');" class="boxsong-singer-photo"></div>
                                 <div class="boxsong-singer-info">
                                     <div class="boxsong-singer-song">
@@ -141,15 +135,16 @@
 
                 function showMoreSongs() {
                     listing_table.innerHTML = "";
-                    for (let i = 0; i < numerator; i++) {
+                    const visibleCount = Math.min(numerator, allSongs.length);
+                    for (let i = 0; i < visibleCount; i++) {
                         listing_table.innerHTML += "<div class='boxsong'>" + allSongs[i].innerHTML + "</div>";
-                        if (allSongs.length <= numerator) {
-                            document.getElementById('buttonMoreSongs').style.display = "none";
-                        }
+                    }
+                    if (allSongs.length <= numerator) {
+                        document.getElementById('buttonMoreSongs').style.display = "none";
                     }
                 }
 
-                window.onload = showMoreSongs();
+                window.addEventListener('load', showMoreSongs);
 
                 document.getElementById('buttonMoreSongs').onclick = evt => {
                     numerator += multiplyer;

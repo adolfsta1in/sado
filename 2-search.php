@@ -1,34 +1,54 @@
 <?php
-// (1) DATABASE CONFIG
-// ! CHANGE THESE TO YOUR OWN !
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'u356741213_sadoitor');
-// define('DB_NAME', 'id13107726_sadoitor');
-define('DB_CHARSET', 'utf8');
-// define('DB_USER', 'root');
-// define('DB_PASSWORD', '');
-define('DB_USER', 'u356741213_sadoitor');
-define('DB_PASSWORD', 'sadoitorDB_4dmin');
-// define('DB_USER', 'id13107726_user');
-// define('DB_PASSWORD', 'N)V$Dr]r15ExiUr)');
+require_once __DIR__ . '/db.php';
 
-// (2) CONNECT TO DATABASE
-try {
-  $pdo = new PDO(
-    "mysql:host=" . DB_HOST . ";charset=" . DB_CHARSET . ";dbname=" . DB_NAME,
-    DB_USER, DB_PASSWORD, [ PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES => false ]
-  );
-} catch (Exception $ex) {
-  die($ex->getMessage());
+header('Content-Type: application/json; charset=UTF-8');
+
+$search = isset($_POST['search']) ? trim((string)$_POST['search']) : '';
+if ($search === '' || text_search_length($search) < 3) {
+    echo '[]';
+    exit;
 }
 
-// (3) SEARCH
-$query = "(SELECT abbr, name, 'a_song' as 'table' FROM songs WHERE name LIKE ? OR tj_chords LIKE ?)
-UNION
-(SELECT abbr, name, 'a_singer' as 'table' FROM singers WHERE name LIKE ?)";
-$stmt = $pdo->prepare($query);
-$stmt->execute(["%" . $_POST['search'] . "%", "%" . $_POST['search'] . "%", "%" . $_POST['search'] . "%"]);
-$results = $stmt->fetchAll();
-if (isset($_POST['ajax'])) { echo json_encode($results); }
+$search = text_search_substr($search, 0, 100);
+$pattern = '%' . $search . '%';
+$link = db_connect();
+$songStatusSql = songs_status_public_sql($link, 'songs');
+$singerStatusSql = singers_status_public_sql($link, 'singers');
+
+$query = "(SELECT songs.abbr, songs.name, 'a_song' AS result_table
+           FROM songs
+           INNER JOIN singers ON singers.id = songs.id_singers
+           WHERE (songs.name LIKE ? OR songs.tj_chords LIKE ?) $songStatusSql $singerStatusSql)
+          UNION
+          (SELECT singers.abbr, singers.name, 'a_singer' AS result_table
+           FROM singers
+           WHERE singers.name LIKE ? $singerStatusSql)
+          LIMIT 30";
+
+$stmt = mysqli_prepare($link, $query);
+mysqli_stmt_bind_param($stmt, 'sss', $pattern, $pattern, $pattern);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $abbr, $name, $resultTable);
+
+$results = [];
+while (mysqli_stmt_fetch($stmt)) {
+    $results[] = [
+        'abbr' => $abbr,
+        'name' => $name,
+        'table' => $resultTable,
+    ];
+}
+
+mysqli_stmt_close($stmt);
+mysqli_close($link);
+
+echo json_encode($results, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+function text_search_length($value) {
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
+
+function text_search_substr($value, $start, $length) {
+    return function_exists('mb_substr') ? mb_substr($value, $start, $length, 'UTF-8') : substr($value, $start, $length);
+}
+?>

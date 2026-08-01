@@ -23,16 +23,16 @@
     <section class="singers">
         <div class="container-white">
         <?php
-            include("././pass.php");
+            require_once __DIR__ . '/db.php';
 
             if (isset($_GET['priceSet'])) {
-                $priceSet = $_GET['priceSet'];
+                $priceSet = in_array($_GET['priceSet'], ['ASC', 'DESC'], true) ? $_GET['priceSet'] : 'ASC';
                 $orderfilter = 'price';
             } else {
                 $orderfilter = 'id';
                 $priceSet = 'ASC';
             }
-            $link = mysqli_connect($host, $user, $password, $db_name);
+            $link = db_connect();
             $query ="SELECT id, abbr, name, price FROM instruments ORDER BY $orderfilter $priceSet";
             $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
             while($row4 = mysqli_fetch_array($result)) {
@@ -48,7 +48,7 @@
                     <div class="inst_title">ИНСТРУМЕНТЫ</div> 
                     <div class="list_of_inst">
                         <?php
-                        for ($i=0; $i<(sizeof($inst_name)); $i++){ ?>
+                        for ($i = 0; $i < (isset($inst_name) ? count($inst_name) : 0); $i++){ ?>
                             <a href="././a_instrument.php?id=<?php echo $inst_id[$i];?>" >
                             <div class="item_of_inst">
                                 <div style="background-image: url('./img/instruments/<?php echo $inst_id[$i];?>.jpg');" class="img_of_inst"></div>

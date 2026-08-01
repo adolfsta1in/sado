@@ -18,8 +18,8 @@
         </div>
     </section>
     <?php
-        include("././pass.php");
-        $link = mysqli_connect($host, $user, $password, $db_name);
+        require_once __DIR__ . '/db.php';
+        $link = db_connect();
         $query ="SELECT abbr, name, intro FROM news ORDER BY id DESC";
         $result = mysqli_query($link, $query) or die("Ошибка " . mysqli_error($link));
         while($row = mysqli_fetch_array($result)) {
@@ -33,7 +33,7 @@
         <div class="singers-title">НОВОСТИ</div>
         <div class="list_of_news">
         <?php
-        for ($i=0; $i<(sizeof($news_name)); $i++){ ?>
+        for ($i = 0; $i < (isset($news_name) ? count($news_name) : 0); $i++){ ?>
             <a class="news_link" href="././a_news.php?id=<?php echo $news_abbr[$i];?>" >
             <div class="item_of_news">
                 <div style="background-image: url('./img/news/<?php echo $news_abbr[$i];?>.jpg');" class="img_of_news" ></div>
